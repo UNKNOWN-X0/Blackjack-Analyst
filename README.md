@@ -3,6 +3,7 @@
 [![Live site](https://img.shields.io/badge/live%20site-GitHub%20Pages-2ea44f?logo=github)](https://unknown-x0.github.io/Blackjack-Analyst/)
 [![Checks](https://github.com/UNKNOWN-X0/Blackjack-Analyst/actions/workflows/checks.yml/badge.svg)](https://github.com/UNKNOWN-X0/Blackjack-Analyst/actions/workflows/checks.yml)
 [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![License](https://img.shields.io/badge/license-MIT-6750A4)](LICENSE)
 
 A browser-based Monte Carlo simulator for blackjack starting hands. It estimates win, loss, and tie rates for all **1,326 unique two-card combinations** from a single 52-card deck, using configurable player and dealer hit/stand thresholds, and pools them into the 55 value pairs that play differently.
 
@@ -137,7 +138,7 @@ js/results.js       Table sorting
 js/ui.js            Controls, summaries, and table rendering
 js/csv.js           CSV generation and download
 tests/core.test.js  Core rules, simulation, and CSV checks
-.github/workflows/  Repository automation
+.github/            CI workflow, issue forms, and pull request template
 package.json        ES module setting and test command
 assets/preview.png  Screenshot for this README
 ```
@@ -149,7 +150,15 @@ Rules and simulation logic are independent of the DOM. CSV generation is separat
 | File | What it covers |
 | --- | --- |
 | [ROADMAP.md](ROADMAP.md) | What is planned next, with an issue per item |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a problem or send a change |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How people treat each other here |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability privately |
+| [LICENSE](LICENSE) | MIT License |
 
 ## Contributing
 
-Bug reports and focused pull requests are welcome. For a simulation issue, include the selected rules, mode, sample count, and the behavior you expected. For a UI issue, include your browser and reproduction steps.
+Report a result that looks wrong or an idea with the [issue forms](https://github.com/UNKNOWN-X0/Blackjack-Analyst/issues/new/choose); for a wrong result, include the rules, mode, and rounds per hand, or paste the RUN SETTINGS section of an export. Report a vulnerability privately through [security reporting](SECURITY.md). To send a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
