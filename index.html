@@ -169,6 +169,10 @@
                   <span id="runButtonText">Run</span>
                 </button>
 
+                <button id="stopButton" class="stop-button" style="display: none">
+                  Stop
+                </button>
+
                 <div
                   id="progressContainer"
                   class="progress-container"
@@ -271,6 +275,14 @@
             <div class="results-card">
               <div class="results-header">
                 <h2 class="results-title">DETAILED RESULTS</h2>
+                <div class="view-toggle" role="group" aria-label="Rows to show">
+                  <button type="button" class="view-button active" data-view="pooled" aria-pressed="true">
+                    Value pairs (55)
+                  </button>
+                  <button type="button" class="view-button" data-view="all" aria-pressed="false">
+                    Every combination (1,326)
+                  </button>
+                </div>
                 <div id="resultsInfo" class="results-info"></div>
               </div>
 
@@ -291,37 +303,29 @@
                   <table class="results-table">
                     <thead>
                       <tr>
-                        <th class="sortable" data-sort="hand">
-                          HAND
-                          <span class="sort-indicator"></span>
+                        <th class="sortable" data-sort="hand" aria-sort="none">
+                          <button type="button" class="sort-button">HAND<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="winRate">
-                          WIN %
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="winRate" aria-sort="none">
+                          <button type="button" class="sort-button">WIN %<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="lossRate">
-                          LOSS %
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="lossRate" aria-sort="none">
+                          <button type="button" class="sort-button">LOSS %<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="tieRate">
-                          TIE %
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="tieRate" aria-sort="none">
+                          <button type="button" class="sort-button">TIE %<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="wins">
-                          WIN #
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="wins" aria-sort="none">
+                          <button type="button" class="sort-button">WIN #<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="losses">
-                          LOSS #
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="losses" aria-sort="none">
+                          <button type="button" class="sort-button">LOSS #<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="ties">
-                          TIE #
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="ties" aria-sort="none">
+                          <button type="button" class="sort-button">TIE #<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
-                        <th class="sortable text-right" data-sort="total">
-                          TOTAL
-                          <span class="sort-indicator"></span>
+                        <th class="sortable text-right" data-sort="total" aria-sort="none">
+                          <button type="button" class="sort-button">TOTAL<span class="sort-indicator" aria-hidden="true"></span></button>
                         </th>
                         <th class="text-right">VISUAL</th>
                       </tr>

@@ -1,6 +1,20 @@
 import { state } from "./state.js";
 import { displayResults } from "./ui.js";
 
+const COUNT_FOR_RATE = { winRate: "wins", lossRate: "losses", tieRate: "ties" };
+const rate = (hand, column) =>
+  column in COUNT_FOR_RATE ? hand[COUNT_FOR_RATE[column]] / hand.total : hand[column];
+
+// Sorts in place and returns the array. Rates compare exact counts, not rounded strings.
+export function sortHands(hands, column, direction) {
+  const sign = direction === "desc" ? -1 : 1;
+  return hands.sort((a, b) =>
+    column === "hand"
+      ? sign * a.handText.localeCompare(b.handText)
+      : sign * (rate(a, column) - rate(b, column)),
+  );
+}
+
 export function sortResults(column) {
   if (!state.results) return;
 
@@ -12,33 +26,7 @@ export function sortResults(column) {
     state.sortDirection = "desc";
   }
 
-  const hands = state.results.hands;
-
-  hands.sort((a, b) => {
-    let aVal, bVal;
-
-    if (column === "hand") {
-      aVal = a.handText;
-      bVal = b.handText;
-      const comparison = aVal.localeCompare(bVal);
-      return state.sortDirection === "desc" ? -comparison : comparison;
-    } else {
-      // Numeric columns
-      if (["winRate", "lossRate", "tieRate"].includes(column)) {
-        aVal = parseFloat(a[column]);
-        bVal = parseFloat(b[column]);
-      } else {
-        aVal = a[column];
-        bVal = b[column];
-      }
-
-      if (state.sortDirection === "desc") {
-        return bVal - aVal;
-      } else {
-        return aVal - bVal;
-      }
-    }
-  });
-
+  sortHands(state.results.hands, state.sortColumn, state.sortDirection);
+  sortHands(state.results.pooled, state.sortColumn, state.sortDirection);
   displayResults();
 }
