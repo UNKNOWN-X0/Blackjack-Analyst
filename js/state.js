@@ -8,6 +8,8 @@ export const state = {
   customSimulations: "",
   isRunning: false,
   results: null,
+  // "pooled": 55 value pairs; "all": every one of the 1,326 combinations.
+  view: "pooled",
   sortColumn: "winRate",
   sortDirection: "desc",
 };

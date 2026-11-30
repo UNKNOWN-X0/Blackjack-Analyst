@@ -77,6 +77,9 @@ export function simulateRound(
   }
 }
 
+// 52 choose 2: every unordered pair of distinct cards.
+export const HAND_COUNT = 1326;
+
 export function generateAllHands() {
   const deck = createDeck();
   const hands = [];
@@ -128,19 +131,24 @@ export function simulateHand(
     else ties++;
   }
 
-  const total = wins + losses + ties;
-  const winRate = (wins / total) * 100;
-  const lossRate = (losses / total) * 100;
-  const tieRate = (ties / total) * 100;
-  const { lower, upper } = winInterval(wins, total);
-
   return {
     hand: `${hand[0].rank}${hand[0].suit} ${hand[1].rank}${hand[1].suit}`,
     handText: `${hand[0].rank}, ${hand[1].rank}`,
     cards: hand,
-    winRate: winRate.toFixed(1),
-    lossRate: lossRate.toFixed(1),
-    tieRate: tieRate.toFixed(1),
+    labels: [`${hand[0].rank}${hand[0].suit}`, `${hand[1].rank}${hand[1].suit}`],
+    ...summarize(wins, losses, ties),
+  };
+}
+
+// Rates (one decimal, as text), the Wilson win interval, and the counts behind them.
+export function summarize(wins, losses, ties) {
+  const total = wins + losses + ties;
+  const pct = (n) => (total ? (n / total) * 100 : 0).toFixed(1);
+  const { lower, upper } = winInterval(wins, total);
+  return {
+    winRate: pct(wins),
+    lossRate: pct(losses),
+    tieRate: pct(ties),
     winLower: lower,
     winUpper: upper,
     wins,
@@ -148,4 +156,34 @@ export function simulateHand(
     ties,
     total,
   };
+}
+
+// Suits never affect play and 10, J, Q, K all count 10, so a start is defined by its two card
+// values: the 1,326 combinations form 55 equivalent groups.
+export const VALUE_PAIR_COUNT = 55;
+const VALUE_ORDER = ["A", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
+const valueLabel = (card) => (["J", "Q", "K"].includes(card.rank) ? "10" : card.rank);
+
+export function poolByValue(hands) {
+  const groups = new Map();
+  for (const hand of hands) {
+    const labels = hand.cards
+      .map(valueLabel)
+      .sort((a, b) => VALUE_ORDER.indexOf(a) - VALUE_ORDER.indexOf(b));
+    const key = labels.join(", ");
+    const group = groups.get(key) ?? { key, labels, cards: hand.cards, combos: 0, wins: 0, losses: 0, ties: 0 };
+    group.combos++;
+    group.wins += hand.wins;
+    group.losses += hand.losses;
+    group.ties += hand.ties;
+    groups.set(key, group);
+  }
+  return [...groups.values()].map(({ key, labels, cards, combos, wins, losses, ties }) => ({
+    hand: key,
+    handText: key,
+    cards,
+    labels,
+    combos,
+    ...summarize(wins, losses, ties),
+  }));
 }

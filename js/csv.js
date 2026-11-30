@@ -1,8 +1,38 @@
 import { getHandValue } from "./rules.js";
-import { winInterval } from "./simulation.js";
+import { winInterval, poolByValue, HAND_COUNT } from "./simulation.js";
+
+// What produced this file, so a saved export can be compared with another one later.
+function settingsSection(results) {
+  const s = results.settings;
+  if (!s) return "";
+  const completed = results.hands.length;
+  return [
+    "RUN SETTINGS",
+    "Setting,Value",
+    `Player stands at,${s.playerThreshold}`,
+    `Dealer stands at,${s.dealerThreshold}`,
+    `Dealer hits soft hand at threshold,${s.hitSoft17 ? "Yes" : "No"}`,
+    `Mode,${s.fiveCardCharlie ? "Modded (Five-Card Charlie)" : "Classic"}`,
+    `Rounds per starting hand,${s.simulations}`,
+    `Combinations completed,${completed} of ${HAND_COUNT}`,
+    `Run complete,${completed === HAND_COUNT ? "Yes" : "No (stopped early)"}`,
+    `Started,${s.startedAt}`,
+    "",
+    "",
+  ].join("\n") + "\n";
+}
+
+export function csvFilename(results) {
+  const s = results?.settings;
+  if (!s) return "blackjack-simulation-complete.csv";
+  const soft = s.hitSoft17 ? "H" : "S";
+  const mode = s.fiveCardCharlie ? "modded" : "classic";
+  const partial = results.hands.length === HAND_COUNT ? "" : "-partial";
+  return `blackjack-P${s.playerThreshold}-D${s.dealerThreshold}${soft}-${mode}-${s.simulations}${partial}.csv`;
+}
 
 export function buildCSV(results) {
-  let csv = "";
+  let csv = settingsSection(results);
 
   // Group hands by starting total value
   const groupedByTotal = {};
@@ -52,6 +82,15 @@ export function buildCSV(results) {
     csv += `${total},${count},${meanWinRate},${interval.lower.toFixed(2)},${interval.upper.toFixed(2)},${meanLossRate},${meanTieRate},${totalWins},${totalLosses},${totalTies},${totalSimulations}\n`;
   });
 
+  // Suit and 10-value equivalent combinations pooled into 55 value pairs
+  csv += "\n\nPOOLED BY CARD VALUES\n";
+  csv += "Value Pair,Combinations,Win %,Win Lower 95 %,Win Upper 95 %,Loss %,Tie %,Wins,Losses,Ties,Total\n";
+  poolByValue(results.hands)
+    .sort((a, b) => b.wins / b.total - a.wins / a.total)
+    .forEach((pair) => {
+      csv += `"${pair.hand}",${pair.combos},${pair.winRate},${pair.winLower.toFixed(2)},${pair.winUpper.toFixed(2)},${pair.lossRate},${pair.tieRate},${pair.wins},${pair.losses},${pair.ties},${pair.total}\n`;
+    });
+
   // Add separator
   csv += "\n\nDETAILED HAND DATA\n";
 
@@ -72,7 +111,7 @@ export function exportCSV(results) {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "blackjack-simulation-complete.csv";
+  a.download = csvFilename(results);
   a.click();
   window.URL.revokeObjectURL(url);
 }

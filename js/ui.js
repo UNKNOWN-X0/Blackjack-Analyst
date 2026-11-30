@@ -1,10 +1,47 @@
 import { state } from "./state.js";
 
+const SETTING_CONTROLS = [
+  "playerStands",
+  "dealerStands",
+  "dealerHitsSoft17Toggle",
+  "classicMode",
+  "moddedMode",
+  "simulationSelect",
+  "customSimulations",
+  "backToPresets",
+];
+
+const SORT_LABELS = {
+  hand: "Hand",
+  winRate: "Win Rate",
+  lossRate: "Loss Rate",
+  tieRate: "Tie Rate",
+  wins: "Wins",
+  losses: "Losses",
+  ties: "Ties",
+  total: "Total",
+};
+
+// Rounds per starting hand: the preset, or the custom amount (at least 1; blank means 1,000).
+export function readSimulationCount() {
+  if (document.getElementById("simulationSelect").value !== "custom") {
+    return state.simulations;
+  }
+  const custom = parseInt(document.getElementById("customSimulations").value);
+  return Number.isNaN(custom) ? 1000 : Math.max(1, custom);
+}
+
 export function updateUI() {
   const runButton = document.getElementById("runButton");
   const runButtonText = document.getElementById("runButtonText");
   const progressContainer = document.getElementById("progressContainer");
   const exportButton = document.getElementById("exportButton");
+  const stopButton = document.getElementById("stopButton");
+  stopButton.style.display = state.isRunning ? "block" : "none";
+  // The worker keeps the settings it started with, so lock them until the run ends.
+  for (const id of SETTING_CONTROLS) {
+    document.getElementById(id).disabled = state.isRunning;
+  }
 
   if (state.isRunning) {
     runButton.disabled = true;
@@ -14,21 +51,15 @@ export function updateUI() {
   } else {
     runButton.disabled = false;
     runButtonText.textContent = "Run";
+    exportButton.style.display = state.results ? "flex" : "none";
     if (state.results) {
       progressContainer.style.display = "flex";
       exportButton.style.display = "flex";
     }
   }
 
-  // Update simulation count text
-  const simulationSelect = document.getElementById("simulationSelect");
-  const customInput = document.getElementById("customSimulations");
-  const actualSims =
-    simulationSelect.value === "custom"
-      ? parseInt(customInput.value) || 1000
-      : state.simulations;
   document.getElementById("simulationCount").textContent =
-    actualSims.toLocaleString();
+    readSimulationCount().toLocaleString();
 
   // Update ruleset display
   document.getElementById("rulePlayerStands").textContent = state.playerStands;
@@ -70,19 +101,28 @@ export function displayResults() {
   resultsTable.style.display = "block";
   bestHandCard.style.display = "block";
 
-  // Update results info
-  resultsInfo.innerHTML = `Sorted by Win Rate (Desc) • <span class="highlight">Total Hands Analyzed: ${state.results.totalHands}</span>`;
+  const pooledView = state.view === "pooled";
+  const rows = pooledView ? state.results.pooled : state.results.hands;
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    const active = button.dataset.view === state.view;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
 
-  // Update best hand
+  // Update results info
+  const direction = state.sortDirection === "desc" ? "Desc" : "Asc";
+  const analyzed = state.isRunning ? "Combinations Analyzed So Far" : "Combinations Analyzed";
+  const shown = pooledView ? `${rows.length} Value Pairs • ` : "";
+  resultsInfo.innerHTML = `Sorted by ${SORT_LABELS[state.sortColumn]} (${direction}) • <span class="highlight">${shown}${analyzed}: ${state.results.totalHands}</span>`;
+
+  // Update best hand: always a pooled value pair
   const bestHand = state.results.bestHand;
-  document.getElementById("bestCard1").textContent =
-    `${bestHand.cards[0].rank}${bestHand.cards[0].suit}`;
-  document.getElementById("bestCard2").textContent =
-    `${bestHand.cards[1].rank}${bestHand.cards[1].suit}`;
+  document.getElementById("bestCard1").textContent = bestHand.labels[0];
+  document.getElementById("bestCard2").textContent = bestHand.labels[1];
   document.getElementById("bestWinRate").textContent = `${bestHand.winRate}%`;
   document.getElementById("bestWinCount").textContent =
-    `${bestHand.wins} / ${bestHand.total} Wins`;
-  const runnerUp = [...state.results.hands]
+    `${bestHand.wins.toLocaleString()} / ${bestHand.total.toLocaleString()} Wins · ${bestHand.combos} combinations`;
+  const runnerUp = [...state.results.pooled]
     .sort((a, b) => b.wins / b.total - a.wins / a.total)[1];
   document.getElementById("bestUncertainty").textContent =
     runnerUp && bestHand.winLower <= runnerUp.winUpper
@@ -92,24 +132,30 @@ export function displayResults() {
   // Update sort indicators
   document.querySelectorAll(".sortable").forEach((th) => {
     th.classList.remove("active", "asc", "desc");
-    if (th.dataset.sort === state.sortColumn) {
-      th.classList.add("active", state.sortDirection);
-    }
+    const active = th.dataset.sort === state.sortColumn;
+    if (active) th.classList.add("active", state.sortDirection);
+    th.setAttribute(
+      "aria-sort",
+      active ? (state.sortDirection === "desc" ? "descending" : "ascending") : "none",
+    );
   });
 
   // Build table
   resultsTableBody.innerHTML = "";
-  state.results.hands.forEach((hand) => {
+  rows.forEach((hand) => {
     const row = document.createElement("tr");
+    const combos = hand.combos
+      ? `<span class="combo-count">×${hand.combos}</span>`
+      : "";
     row.innerHTML = `
-            <td>${hand.hand}</td>
+            <td>${hand.hand}${combos}</td>
             <td class="text-right win-rate">${hand.winRate}% <small>(${hand.winLower.toFixed(1)}–${hand.winUpper.toFixed(1)}%)</small></td>
             <td class="text-right loss-rate">${hand.lossRate}%</td>
             <td class="text-right tie-rate">${hand.tieRate}%</td>
-            <td class="text-right result-count">${hand.wins}</td>
-            <td class="text-right result-count">${hand.losses}</td>
-            <td class="text-right result-count">${hand.ties}</td>
-            <td class="text-right result-count">${hand.total}</td>
+            <td class="text-right result-count">${hand.wins.toLocaleString()}</td>
+            <td class="text-right result-count">${hand.losses.toLocaleString()}</td>
+            <td class="text-right result-count">${hand.ties.toLocaleString()}</td>
+            <td class="text-right result-count">${hand.total.toLocaleString()}</td>
             <td class="text-right">
                 <div class="visual-bars">
                     <div class="bar bar-win" style="width: ${hand.winRate}%" title="Win: ${hand.winRate}%"></div>

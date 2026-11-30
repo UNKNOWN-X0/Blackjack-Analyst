@@ -4,7 +4,7 @@
 [![Checks](https://github.com/UNKNOWN-X0/Blackjack-Analyst/actions/workflows/checks.yml/badge.svg)](https://github.com/UNKNOWN-X0/Blackjack-Analyst/actions/workflows/checks.yml)
 [![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
-A browser-based Monte Carlo simulator for blackjack starting hands. It estimates win, loss, and tie rates for all **1,326 unique two-card combinations** from a single 52-card deck, using configurable player and dealer hit/stand thresholds.
+A browser-based Monte Carlo simulator for blackjack starting hands. It estimates win, loss, and tie rates for all **1,326 unique two-card combinations** from a single 52-card deck, using configurable player and dealer hit/stand thresholds, and pools them into the 55 value pairs that play differently.
 
 **[Open Blackjack Analyst →](https://unknown-x0.github.io/Blackjack-Analyst/)** · [Report an issue](https://github.com/UNKNOWN-X0/Blackjack-Analyst/issues)
 
@@ -12,10 +12,11 @@ A browser-based Monte Carlo simulator for blackjack starting hands. It estimates
 
 ## Features
 
-- **Every starting combination:** analyze individual cards and suits, not just hand totals.
+- **Every starting combination:** simulate all 1,326 card pairs, then read them pooled into the 55 value pairs that actually differ, or one by one.
 - **Configurable rules:** adjust player and dealer stand thresholds from 12 to 20 and toggle the dealer's soft-hand behavior.
 - **Two modes:** Classic disables Five-Card Charlie; Modded enables it for both player and dealer.
 - **Adjustable sample size:** choose 100, 1,000, 10,000, or 100,000 simulations per starting hand, or enter a custom count.
+- **Responsive runs:** simulations run in a Web Worker; Stop keeps completed hands available to review and export.
 - **Interactive results:** compare percentages with 95% confidence intervals, outcome counts, visual bars, and the best observed starting hand.
 - **CSV export:** download summaries grouped by starting total plus results for every individual combination.
 - **No build step:** runs in the browser with no runtime dependencies or backend.
@@ -54,8 +55,8 @@ Serve the project over HTTP: opening `index.html` directly as a `file://` URL ca
 1. Set the player and dealer stand thresholds.
 2. Choose **Classic** or **Modded** and set the soft-hand toggle.
 3. Select a simulation count. Start with 100 for a quick check.
-4. Click **Run** and wait for all starting hands to finish.
-5. Click sortable column headers to compare results, then use **Export CSV** to save them.
+4. Click **Run** and wait for all starting hands to finish, or click **Stop** to keep the hands completed so far. Settings are locked while a run is in progress, because the worker keeps the rules it started with.
+5. Switch between **Value pairs (55)** and **Every combination (1,326)**, sort by any column with the mouse or keyboard, then use **Export CSV** to save the results.
 
 The defaults are player 17, dealer 17, dealer hits soft 17 enabled, Modded mode, and 1,000 simulations per hand.
 
@@ -64,6 +65,8 @@ The defaults are player 17, dealer 17, dealer hits soft 17 enabled, Modded mode,
 This is a simulator for **fixed threshold strategies**, not an optimal basic-strategy solver. Player decisions depend on the player's total, not the dealer's upcard.
 
 Each round starts with a freshly shuffled single deck. The selected starting cards are removed, two cards are dealt to the dealer, and the player and dealer draw according to their configured thresholds. Aces count as 1 or 11 to produce the highest non-busting total.
+
+Suits never affect play, and 10, J, Q, and K all count 10, so two combinations with the same card values (A♠K♠ and A♥10♦, for example) are the same start. The 1,326 combinations therefore form 55 value pairs. The default view pools each pair's rounds, which gives every row far more samples than a single combination.
 
 #### Current rule behavior
 
@@ -83,15 +86,17 @@ Splitting, doubling down, surrender, insurance, side bets, dealer peeking, multi
 
 ### Reading and exporting results
 
-Results are Monte Carlo estimates and vary between runs. Each win rate shows a 95% Wilson confidence interval based on its wins and rounds; increasing the sample size generally narrows the interval but takes longer. The “best” hand has the highest observed win rate in that run. Its card warns when its interval overlaps the runner-up's; that comparison does not prove the hands differ.
+Results are Monte Carlo estimates and vary between runs. Each win rate shows a 95% Wilson confidence interval based on its wins and rounds; increasing the sample size generally narrows the interval but takes longer. The “best” hand is the value pair with the highest observed win rate in that run; picking among single combinations would only pick the luckiest copy of the same start. Its card warns when its interval overlaps the runner-up's; that comparison does not prove the hands differ.
 
-The count is **per starting hand**: 1,000 simulations means 1,326,000 rounds in total. At 100,000 per hand, the browser performs 132,600,000 rounds. Large runs can be slow because computation runs on the browser's main thread.
+The count is **per starting hand**: 1,000 simulations means 1,326,000 rounds in total. At 100,000 per hand, the worker performs 132,600,000 rounds. Large runs still take time, but the page remains responsive. Stopping discards the hand currently being simulated and keeps completed hands.
 
-The exported `blackjack-simulation-complete.csv` contains two sections:
+The export is named after its settings, for example `blackjack-P17-D17H-modded-1000.csv` (player and dealer thresholds, `H` or `S` for the soft-hand toggle, mode, and rounds per hand); a stopped run ends in `-partial`. It contains four sections:
 
 | Section | Contents |
 | --- | --- |
+| Run settings | Both thresholds, the soft-hand toggle, mode, rounds per hand, combinations completed, whether the run finished, and the start time. |
 | Grouped by starting total | Number of combinations, win/loss/tie percentages from the summed counts, 95% win interval bounds, and the summed outcome counts for each total. |
+| Pooled by card values | The 55 value pairs with their number of combinations, rates, 95% win interval bounds, and summed counts. |
 | Detailed hand data | Individual starting cards, win/loss/tie percentages, 95% win interval bounds, counts, and total rounds. |
 
 Grouped percentages are computed from the summed counts of the hands in each group. Hands with the same total can have different compositions; the grouped summary combines them. The export includes section headings and blank separators, so import each section separately when a spreadsheet tool expects a single rectangular table.
@@ -114,7 +119,7 @@ Use Node.js 22 or newer:
 npm test
 ```
 
-Tests use Node's built-in test runner; no package installation is required. They cover deck and starting-hand combinations, ace handling, threshold behavior, simulation counts, and CSV output.
+Tests use Node's built-in test runner; no package installation is required. They cover deck and starting-hand combinations, ace handling, threshold behavior, simulation counts, value-pair pooling, sorting, worker-loop parity, and CSV output. Browser checks for runs, Stop, views, keyboard sorting, and the export live in the workspace's `BrowserTests/tests/blackjack.spec.js`.
 
 Keep changes focused on the relevant module. After a change, run the tests and preview the app to check controls, progress, sorting, and CSV download. Use a feature branch and pull request to review changes before merging into `main`.
 
@@ -123,7 +128,8 @@ Keep changes focused on the relevant module. After a change, run the tests and p
 ```text
 index.html          Page structure and module entry point
 styles.css          Layout, theme, and responsive styling
-js/app.js           Events, simulation orchestration, and progress
+js/app.js           Events, worker orchestration, and progress
+js/worker.js        Background simulation loop
 js/state.js         Settings and current results
 js/rules.js         Decks, card values, and hit/stand rules
 js/simulation.js    Starting combinations, rounds, and statistics

@@ -1,85 +1,90 @@
 import { state } from "./state.js";
-import { generateAllHands, simulateHand } from "./simulation.js";
-import { updateUI, displayResults, updateProgress } from "./ui.js";
-import { sortResults } from "./results.js";
+import { updateUI, displayResults, updateProgress, readSimulationCount } from "./ui.js";
+import { sortResults, sortHands } from "./results.js";
 import { exportCSV } from "./csv.js";
+import { HAND_COUNT, poolByValue } from "./simulation.js";
 
-async function runSimulation() {
+let worker;
+let handResults = [];
+let actualSimulations;
+let runSettings;
+
+// Rebuilds the table from the hands received so far, keeping whatever sort the user chose.
+function showResults() {
+  if (!handResults.length) return;
+  const pooled = poolByValue(handResults);
+  state.results = {
+    hands: sortHands([...handResults], state.sortColumn, state.sortDirection),
+    pooled: sortHands(pooled, state.sortColumn, state.sortDirection),
+    totalHands: handResults.length,
+    // Pooled groups carry far more rounds than any single combination, so the best start is a value pair.
+    bestHand: pooled.reduce((best, hand) =>
+      hand.wins / hand.total > best.wins / best.total ? hand : best,
+    ),
+    settings: runSettings,
+  };
+  displayResults();
+}
+
+function stopSimulation() {
+  if (!worker) return;
+  worker.terminate();
+  worker = null;
+  state.isRunning = false;
+  showResults();
+  updateUI();
+  document.getElementById("progressText").textContent = "Stopped";
+  document.getElementById("progressTiming").textContent =
+    `${(handResults.length * actualSimulations).toLocaleString()} rounds completed`;
+  document.getElementById("progressAnnouncement").textContent =
+    `Simulation stopped. ${handResults.length.toLocaleString()} starting hands analyzed.`;
+}
+
+function runSimulation() {
   if (state.isRunning) return;
 
   state.isRunning = true;
   updateUI();
 
-  const simulationSelect = document.getElementById("simulationSelect");
-  const customInput = document.getElementById("customSimulations");
-  const actualSimulations =
-    simulationSelect.value === "custom"
-      ? parseInt(customInput.value) || 1000
-      : state.simulations;
-
-  const allHands = generateAllHands();
-  const playerThreshold = state.playerStands;
-  const dealerThreshold = state.dealerStands;
-  const hitSoft17 = state.dealerHitsSoft17;
-  const fiveCardCharlie = state.gameMode === "modded";
-
-  const handResults = [];
-  const startedAt = performance.now();
-  let lastUpdate = startedAt;
-  updateProgress(0, allHands.length, actualSimulations, 0);
-  // Let the browser paint the reset state before starting work.
-  await new Promise((resolve) => setTimeout(resolve, 0));
-
-  for (let i = 0; i < allHands.length; i++) {
-    const hand = allHands[i];
-    handResults.push(
-      simulateHand(
-        hand,
-        actualSimulations,
-        playerThreshold,
-        dealerThreshold,
-        hitSoft17,
-        fiveCardCharlie,
-      ),
-    );
-
-    // Yield between hands based on time, so large presets update more often.
-    const now = performance.now();
-    if (now - lastUpdate >= 50 || i === allHands.length - 1) {
-      updateProgress(
-        i + 1,
-        allHands.length,
-        actualSimulations,
-        now - startedAt,
-      );
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      lastUpdate = performance.now();
-    }
-  }
-
-  // Sort by win rate descending initially
+  actualSimulations = readSimulationCount();
+  handResults = [];
+  state.results = null;
   state.sortColumn = "winRate";
   state.sortDirection = "desc";
-
-  state.results = {
-    hands: handResults,
-    totalHands: handResults.length,
-    bestHand: handResults.reduce((best, hand) =>
-      parseFloat(hand.winRate) > parseFloat(best.winRate) ? hand : best,
-    ),
-  };
-
-  updateProgress(
-    allHands.length,
-    allHands.length,
-    actualSimulations,
-    performance.now() - startedAt,
-    true,
-  );
-
-  state.isRunning = false;
-  updateUI();
   displayResults();
+  runSettings = {
+    simulations: actualSimulations,
+    playerThreshold: state.playerStands,
+    dealerThreshold: state.dealerStands,
+    hitSoft17: state.dealerHitsSoft17,
+    fiveCardCharlie: state.gameMode === "modded",
+    startedAt: new Date().toISOString(),
+  };
+  updateProgress(0, HAND_COUNT, actualSimulations, 0);
+  const activeWorker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  worker = activeWorker;
+  worker.onmessage = ({ data }) => {
+    if (worker !== activeWorker) return;
+    if (data.type === "hand") {
+      handResults.push(data.result);
+      if (handResults.length % 100 === 0) showResults();
+    } else if (data.type === "progress") {
+      updateProgress(data.completed, data.total, actualSimulations, data.elapsedMs);
+    } else if (data.type === "done") {
+      worker.terminate();
+      worker = null;
+      state.isRunning = false;
+      showResults();
+      updateProgress(handResults.length, HAND_COUNT, actualSimulations, data.elapsedMs, true);
+      updateUI();
+    }
+  };
+  worker.onerror = () => {
+    if (worker !== activeWorker) return;
+    stopSimulation();
+    document.getElementById("progressText").textContent = "Simulation failed";
+  };
+  worker.postMessage(runSettings);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -148,16 +153,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Run Button
   document.getElementById("runButton").addEventListener("click", runSimulation);
+  document.getElementById("stopButton").addEventListener("click", stopSimulation);
 
   // Export Button
   document
     .getElementById("exportButton")
     .addEventListener("click", () => exportCSV(state.results));
 
-  // Sortable Headers
+  // Sortable headers: the button inside each header works by mouse and keyboard.
   document.querySelectorAll(".sortable").forEach((th) => {
-    th.addEventListener("click", () => {
+    th.querySelector("button").addEventListener("click", () => {
       sortResults(th.dataset.sort);
+    });
+  });
+
+  // View toggle: 55 value pairs or every combination
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.view = button.dataset.view;
+      displayResults();
     });
   });
 
