@@ -1,17 +1,17 @@
 # Graph Report - Blackjack-Analyst  (2026-11-30)
 
 ## Corpus Check
-- 16 files · ~6,899 words
+- 23 files · ~8,245 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
+- Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .css 1)
 
 ## Summary
-- 94 nodes · 180 edges · 8 communities (7 shown, 1 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
+- 152 nodes · 234 edges · 12 communities (10 shown, 2 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `41421eac`
+- Built from commit: `7e9cd5c3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,42 +21,46 @@
 - steps
 - Simulation and Results
 - Project Configuration
-- csv.js
+- bug-report.yml
 - Project instructions
+- feature-request.yml
 - Roadmap
+- Contributor Covenant Code of Conduct
+- contact_links
+- pull_request_template.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `getHandValue()` - 9 edges
-2. `simulateRound()` - 8 edges
-3. `poolByValue()` - 8 edges
-4. `runSimulation()` - 7 edges
-5. `buildCSV()` - 7 edges
-6. `showResults()` - 6 edges
-7. `sortHands()` - 6 edges
-8. `simulateHand()` - 6 edges
-9. `displayResults()` - 6 edges
-10. `Roadmap` - 6 edges
+2. `Contributor Covenant Code of Conduct` - 8 edges
+3. `simulateRound()` - 8 edges
+4. `poolByValue()` - 8 edges
+5. `runSimulation()` - 7 edges
+6. `buildCSV()` - 7 edges
+7. `Roadmap` - 6 edges
+8. `dealerStrategy()` - 6 edges
+9. `simulateHand()` - 6 edges
+10. `showResults()` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `showResults()` --calls--> `poolByValue()`  [EXTRACTED]
   js/app.js → js/simulation.js
+- `generateAllHands()` --calls--> `createDeck()`  [EXTRACTED]
+  js/simulation.js → js/rules.js
+- `simulateRound()` --calls--> `createDeck()`  [EXTRACTED]
+  js/simulation.js → js/rules.js
+- `simulateRound()` --calls--> `dealerStrategy()`  [EXTRACTED]
+  js/simulation.js → js/rules.js
 - `buildCSV()` --calls--> `getHandValue()`  [EXTRACTED]
   js/csv.js → js/rules.js
-- `showResults()` --calls--> `sortHands()`  [EXTRACTED]
-  js/app.js → js/results.js
-- `showResults()` --calls--> `displayResults()`  [EXTRACTED]
-  js/app.js → js/ui.js
-- `stopSimulation()` --calls--> `updateUI()`  [EXTRACTED]
-  js/app.js → js/ui.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (8 total, 1 thin omitted)
+## Communities (12 total, 2 thin omitted)
 
 ### Community 0 - "core.test.js"
-Cohesion: 0.22
-Nodes (15): createDeck(), dealerStrategy(), getHandValue(), isFiveCardCharlie(), isSoftHand(), playerStrategy(), shuffleDeck(), generateAllHands() (+7 more)
+Cohesion: 0.18
+Nodes (22): buildCSV(), csvFilename(), exportCSV(), settingsSection(), createDeck(), dealerStrategy(), getHandValue(), isFiveCardCharlie() (+14 more)
 
 ### Community 1 - "Application Interface and Guide"
 Cohesion: 0.17
@@ -74,25 +78,39 @@ Nodes (15): handResults, runSimulation(), showResults(), stopSimulation(), COUNT
 Cohesion: 0.33
 Nodes (5): name, private, scripts, test, type
 
-### Community 5 - "csv.js"
-Cohesion: 0.46
-Nodes (7): buildCSV(), csvFilename(), exportCSV(), settingsSection(), poolByValue(), summarize(), winInterval()
+### Community 5 - "bug-report.yml"
+Cohesion: 0.13
+Nodes (14): description, label, options, render, body, attributes, id, type (+6 more)
+
+### Community 7 - "feature-request.yml"
+Cohesion: 0.15
+Nodes (12): description, label, body, attributes, id, type, validations, description (+4 more)
 
 ### Community 8 - "Roadmap"
-Cohesion: 0.29
-Nodes (6): Direction, Later, Next, Not planned, Now, Roadmap
+Cohesion: 0.12
+Nodes (12): Contributing, Report a problem, Send a change, Direction, Later, Next, Not planned, Now (+4 more)
+
+### Community 9 - "Contributor Covenant Code of Conduct"
+Cohesion: 0.17
+Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
+
+### Community 10 - "contact_links"
+Cohesion: 0.33
+Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `Freshly shuffled single deck per round`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 32 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 71 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `poolByValue()` connect `csv.js` to `core.test.js`, `Simulation and Results`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `Contributor Covenant Code of Conduct` connect `Contributor Covenant Code of Conduct` to `Roadmap`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **What connects `Freshly shuffled single deck per round` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Why does `sortHands()` connect `Simulation and Results` to `core.test.js`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Should `bug-report.yml` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `Roadmap` be split into smaller, more focused modules?**
+  _Cohesion score 0.125 - nodes in this community are weakly interconnected._

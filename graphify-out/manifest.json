@@ -6,20 +6,20 @@
     "semantic_hash": "a0a0812dfbdde0e70187a9d105e5994b"
   },
   "js/app.js": {
-    "mtime": 1796029284.3659334,
-    "seen": 1796029613.3748748,
+    "mtime": 1796029792.2248871,
+    "seen": 1796030481.862319,
     "ast_hash": "04074db9c34d82e9a6775db5854f188e",
     "semantic_hash": ""
   },
   "js/csv.js": {
-    "mtime": 1796029336.4238732,
-    "seen": 1796029613.374876,
+    "mtime": 1796029792.2252698,
+    "seen": 1796030481.8623202,
     "ast_hash": "1701d51b8e5a153b468fb35c2c4c88ca",
     "semantic_hash": ""
   },
   "js/results.js": {
-    "mtime": 1796029284.366247,
-    "seen": 1796029613.374877,
+    "mtime": 1796029792.2255309,
+    "seen": 1796030481.862321,
     "ast_hash": "82b8f63003832fd723f1c010202dc75a",
     "semantic_hash": ""
   },
@@ -30,20 +30,20 @@
     "semantic_hash": "377f511b1050b478dd88800829c8fc89"
   },
   "js/simulation.js": {
-    "mtime": 1796029266.017619,
-    "seen": 1796029613.374879,
+    "mtime": 1796029792.2258756,
+    "seen": 1796030481.862323,
     "ast_hash": "9d87ab6cdfd11a1e528f28c59e5bcbe3",
     "semantic_hash": ""
   },
   "js/state.js": {
-    "mtime": 1796029266.2466292,
-    "seen": 1796029613.37488,
+    "mtime": 1796029792.2261195,
+    "seen": 1796030481.862324,
     "ast_hash": "d070d9d10bf59b3b4851f0aa4a216f87",
     "semantic_hash": ""
   },
   "js/ui.js": {
-    "mtime": 1796029324.9662085,
-    "seen": 1796029613.374881,
+    "mtime": 1796029792.2266104,
+    "seen": 1796030481.862324,
     "ast_hash": "1b5a4f4d3ad2ee2208a8a156278c14b5",
     "semantic_hash": ""
   },
@@ -54,20 +54,20 @@
     "semantic_hash": "eac4466cd08b87896717efca363ab05f"
   },
   "tests/core.test.js": {
-    "mtime": 1796029356.1195354,
-    "seen": 1796029613.3748841,
+    "mtime": 1796029792.2274423,
+    "seen": 1796030481.862327,
     "ast_hash": "0f140faefa351ae46991bbc6ed920454",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796029537.2173111,
-    "seen": 1796029613.3748858,
-    "ast_hash": "82a5d8afb3825ea3c056206dce4bd88a",
+    "mtime": 1796030222.6977937,
+    "seen": 1796030481.8623319,
+    "ast_hash": "f696ebec7ebb8f470cbf4ea6266be2e7",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796029291.6896458,
-    "seen": 1796029613.374888,
+    "mtime": 1796029792.2243643,
+    "seen": 1796030481.862334,
     "ast_hash": "65b6e1f419a16c0344e0fe57de8bc311",
     "semantic_hash": ""
   },
@@ -78,20 +78,20 @@
     "semantic_hash": ""
   },
   "ROADMAP.md": {
-    "mtime": 1796029537.2107863,
-    "seen": 1796029613.374887,
-    "ast_hash": "a5c7232b4285ee1ed9bc4792cd9f68b7",
+    "mtime": 1796030222.698069,
+    "seen": 1796030481.8623328,
+    "ast_hash": "eefe4c260de655de77a4a5b712acff09",
     "semantic_hash": ""
   },
   "assets/preview.png": {
-    "mtime": 1795051214.460121,
-    "seen": 1795076483.6819189,
-    "ast_hash": "eb88f714901dea7789afc63527a34004",
+    "mtime": 1796030222.7077768,
+    "seen": 1796030481.862335,
+    "ast_hash": "dfcdcb89eb9909fddc572e7c326fafb3",
     "semantic_hash": ""
   },
   ".github/workflows/checks.yml": {
-    "mtime": 1795786875.0230353,
-    "seen": 1795786888.571149,
+    "mtime": 1796029792.2166953,
+    "seen": 1796030481.862314,
     "ast_hash": "f89a482b05ce9113280703fd2fa6f550",
     "semantic_hash": ""
   },
@@ -102,9 +102,51 @@
     "semantic_hash": ""
   },
   "js/worker.js": {
-    "mtime": 1796028907.4064522,
-    "seen": 1796029170.5956612,
+    "mtime": 1796029792.2268016,
+    "seen": 1796030481.862325,
     "ast_hash": "3659cf4115264842e0f7784ee9689a8d",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/bug-report.yml": {
+    "mtime": 1796030222.6957335,
+    "seen": 1796030481.862307,
+    "ast_hash": "79d369a99f6a572affc135013ca37f4e",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/config.yml": {
+    "mtime": 1796030222.6960711,
+    "seen": 1796030481.862311,
+    "ast_hash": "2be85d2376cb8a726f1b2aa1ddd1b090",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/feature-request.yml": {
+    "mtime": 1796030222.6963913,
+    "seen": 1796030481.8623118,
+    "ast_hash": "71bdd783485095875cce05a79bde6bf9",
+    "semantic_hash": ""
+  },
+  ".github/pull_request_template.md": {
+    "mtime": 1796030222.6966403,
+    "seen": 1796030481.862328,
+    "ast_hash": "1af1fb390de4e5ebb3c107ed8cf07f79",
+    "semantic_hash": ""
+  },
+  "CODE_OF_CONDUCT.md": {
+    "mtime": 1796030222.696915,
+    "seen": 1796030481.8623302,
+    "ast_hash": "bc72c78dd7d9ad7957238a1c88fe7bca",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1796030222.6971471,
+    "seen": 1796030481.862331,
+    "ast_hash": "8484c72e5ac8a3da0f1841b0ea2c8e2e",
+    "semantic_hash": ""
+  },
+  "SECURITY.md": {
+    "mtime": 1796030222.698337,
+    "seen": 1796030481.862334,
+    "ast_hash": "7defe31647554442039e30102f97f640",
     "semantic_hash": ""
   }
 }
