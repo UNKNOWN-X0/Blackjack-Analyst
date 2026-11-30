@@ -1,0 +1,25 @@
+name: Bug report
+description: A result looks wrong, or something on the page is broken.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Player and dealer stand thresholds, the soft-hand toggle, Classic or Modded, and rounds per hand. You can paste the RUN SETTINGS section of an exported CSV.
+      render: text
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: ["Safari (Mac)", "Safari (iPhone or iPad)", "Chrome", "Firefox", "Edge", "Other"]
+    validations:
+      required: true
