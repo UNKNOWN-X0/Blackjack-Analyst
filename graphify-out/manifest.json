@@ -60,15 +60,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796030222.6977937,
-    "seen": 1796030481.8623319,
-    "ast_hash": "f696ebec7ebb8f470cbf4ea6266be2e7",
+    "mtime": 1796200565.0424337,
+    "seen": 1796200847.007769,
+    "ast_hash": "4e1406a7504dc6cf774537bb78b61f00",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796029792.2243643,
-    "seen": 1796030481.862334,
-    "ast_hash": "65b6e1f419a16c0344e0fe57de8bc311",
+    "mtime": 1796200535.619359,
+    "seen": 1796200847.007773,
+    "ast_hash": "186468701a24661e8a08de760c0379d0",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   ".impeccable/config.json": {
-    "mtime": 1795076735.5058904,
-    "seen": 1795786888.571152,
-    "ast_hash": "710b611e77419127dbd092943cd56880",
+    "mtime": 1796200840.4621172,
+    "seen": 1796200847.007751,
+    "ast_hash": "97e97342f58bd5570fefa5accccaed9e",
     "semantic_hash": ""
   },
   "js/worker.js": {
@@ -147,6 +147,36 @@
     "mtime": 1796030222.698337,
     "seen": 1796030481.862334,
     "ast_hash": "7defe31647554442039e30102f97f640",
+    "semantic_hash": ""
+  },
+  "assets/og-card.html": {
+    "mtime": 1796200800.6548169,
+    "seen": 1796200847.007772,
+    "ast_hash": "bfa591fc62a0e78ddc9db4728f9297bc",
+    "semantic_hash": ""
+  },
+  "assets/apple-touch-icon.png": {
+    "mtime": 1796200805.8419402,
+    "seen": 1796200847.0077739,
+    "ast_hash": "a7fdf67b7381aa59ed5330b37128f848",
+    "semantic_hash": ""
+  },
+  "assets/favicon-32.png": {
+    "mtime": 1796200805.9240823,
+    "seen": 1796200847.007775,
+    "ast_hash": "189acff6d99f9f9372d9be36a4e5ce09",
+    "semantic_hash": ""
+  },
+  "assets/icon.svg": {
+    "mtime": 1796200428.5428867,
+    "seen": 1796200847.007776,
+    "ast_hash": "2f8b46eabcf5667915d43b1b27a30b64",
+    "semantic_hash": ""
+  },
+  "assets/og-image.png": {
+    "mtime": 1796200805.7260802,
+    "seen": 1796200847.007777,
+    "ast_hash": "a9f68999ed34db669ae025d86745f8e9",
     "semantic_hash": ""
   }
 }
