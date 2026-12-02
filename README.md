@@ -110,7 +110,7 @@ Nothing is stored and nothing is sent: simulations run in your browser, and **Ex
 
 ### Hosting
 
-The app is served through GitHub Pages. It is also compatible with other static hosts: publish `index.html`, `styles.css`, and the complete `js/` directory together, preserving their paths. There is no server application or generated build folder.
+The app is served through GitHub Pages. It is also compatible with other static hosts: publish `index.html`, `styles.css`, and the complete `js/` and `assets/` directories together, preserving their paths. The link preview tags in `index.html` point at the GitHub Pages address; change `og:url` and `og:image` when hosting elsewhere. There is no server application or generated build folder.
 
 ## Tests
 
@@ -140,7 +140,8 @@ js/csv.js           CSV generation and download
 tests/core.test.js  Core rules, simulation, and CSV checks
 .github/            CI workflow, issue forms, and pull request template
 package.json        ES module setting and test command
-assets/preview.png  Screenshot for this README
+assets/             README screenshot, icons, and the link preview card
+                    (og-image.png, rendered from og-card.html)
 ```
 
 Rules and simulation logic are independent of the DOM. CSV generation is separate from the download action, making the output easier to verify.
