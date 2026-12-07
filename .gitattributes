@@ -1,0 +1,4 @@
+# Generated viewers stay out of GitHub's language statistics.
+.archify/** linguist-generated
+graphify-out/** linguist-generated
+.impeccable/** linguist-generated
