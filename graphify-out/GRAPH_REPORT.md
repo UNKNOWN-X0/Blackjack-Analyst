@@ -1,17 +1,17 @@
-# Graph Report - Blackjack-Analyst  (2026-11-30)
+# Graph Report - Blackjack-Analyst  (2026-12-14)
 
 ## Corpus Check
-- 23 files · ~8,245 words
+- 23 files · ~8,995 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .css 1)
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 5, .css 1)
 
 ## Summary
-- 152 nodes · 234 edges · 12 communities (10 shown, 2 thin omitted)
+- 153 nodes · 235 edges · 12 communities (11 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7e9cd5c3`
+- Built from commit: `867d0201`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,32 +31,32 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `getHandValue()` - 9 edges
-2. `Contributor Covenant Code of Conduct` - 8 edges
+2. `poolByValue()` - 8 edges
 3. `simulateRound()` - 8 edges
-4. `poolByValue()` - 8 edges
-5. `runSimulation()` - 7 edges
-6. `buildCSV()` - 7 edges
-7. `Roadmap` - 6 edges
-8. `dealerStrategy()` - 6 edges
-9. `simulateHand()` - 6 edges
-10. `showResults()` - 6 edges
+4. `Contributor Covenant Code of Conduct` - 8 edges
+5. `buildCSV()` - 7 edges
+6. `runSimulation()` - 7 edges
+7. `dealerStrategy()` - 6 edges
+8. `simulateHand()` - 6 edges
+9. `showResults()` - 6 edges
+10. `sortHands()` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `showResults()` --calls--> `poolByValue()`  [EXTRACTED]
   js/app.js → js/simulation.js
-- `generateAllHands()` --calls--> `createDeck()`  [EXTRACTED]
-  js/simulation.js → js/rules.js
-- `simulateRound()` --calls--> `createDeck()`  [EXTRACTED]
-  js/simulation.js → js/rules.js
-- `simulateRound()` --calls--> `dealerStrategy()`  [EXTRACTED]
-  js/simulation.js → js/rules.js
 - `buildCSV()` --calls--> `getHandValue()`  [EXTRACTED]
   js/csv.js → js/rules.js
+- `buildCSV()` --calls--> `poolByValue()`  [EXTRACTED]
+  js/csv.js → js/simulation.js
+- `buildCSV()` --calls--> `winInterval()`  [EXTRACTED]
+  js/csv.js → js/simulation.js
+- `generateAllHands()` --calls--> `createDeck()`  [EXTRACTED]
+  js/simulation.js → js/rules.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (12 total, 2 thin omitted)
+## Communities (12 total, 1 thin omitted)
 
 ### Community 0 - "core.test.js"
 Cohesion: 0.18
@@ -82,6 +82,10 @@ Nodes (5): name, private, scripts, test, type
 Cohesion: 0.13
 Nodes (14): description, label, options, render, body, attributes, id, type (+6 more)
 
+### Community 6 - "Project instructions"
+Cohesion: 0.50
+Nodes (3): Agents, Project data, Project instructions
+
 ### Community 7 - "feature-request.yml"
 Cohesion: 0.15
 Nodes (12): description, label, body, attributes, id, type, validations, description (+4 more)
@@ -100,14 +104,14 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `Freshly shuffled single deck per round`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 71 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 72 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Contributor Covenant Code of Conduct` connect `Contributor Covenant Code of Conduct` to `Roadmap`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **What connects `Freshly shuffled single deck per round` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bug-report.yml` be split into smaller, more focused modules?**
