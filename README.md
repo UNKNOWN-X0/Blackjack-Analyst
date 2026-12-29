@@ -117,12 +117,14 @@ The app is served through GitHub Pages. It is also compatible with other static 
 Use Node.js 22 or newer:
 
 ```sh
-npm test
+tests/quick.sh
 ```
 
-Tests use Node's built-in test runner; no package installation is required. They cover deck and starting-hand combinations, ace handling, threshold behavior, simulation counts, value-pair pooling, sorting, worker-loop parity, and CSV output. Browser checks for runs, Stop, views, keyboard sorting, and the export live in the workspace's `BrowserTests/tests/blackjack.spec.js`.
+It runs two checks: the syntax of every file in `js/`, then the unit tests (`npm test`). Each check prints PASS or FAIL with its time, and the **Checks** workflow runs the same script on every push and pull request.
 
-Keep changes focused on the relevant module. After a change, run the tests and preview the app to check controls, progress, sorting, and CSV download. Use a feature branch and pull request to review changes before merging into `main`.
+The unit tests use Node's built-in test runner; no package installation is required. They cover deck and starting-hand combinations, ace handling, threshold behavior, simulation counts, value-pair pooling, sorting, worker-loop parity, and CSV output. Browser checks for runs, Stop, views, keyboard sorting, and the export live in the workspace's `BrowserTests/tests/blackjack.spec.js`.
+
+Keep changes focused on the relevant module. After a change, run the checks and preview the app to check controls, progress, sorting, and CSV download. Use a feature branch and pull request to review changes before merging into `main`.
 
 ## Project structure
 
@@ -137,6 +139,7 @@ js/simulation.js    Starting combinations, rounds, and statistics
 js/results.js       Table sorting
 js/ui.js            Controls, summaries, and table rendering
 js/csv.js           CSV generation and download
+tests/quick.sh      Quick checks: script syntax, then the unit tests
 tests/core.test.js  Core rules, simulation, and CSV checks
 .github/            CI workflow, issue forms, and pull request template
 package.json        ES module setting and test command
