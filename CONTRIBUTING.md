@@ -13,10 +13,10 @@ Thanks for helping. Blackjack Analyst aims to be an honest, fast Monte Carlo exp
 
 1. Read the README's **Understanding the model** section; a rule change must update its rule table.
 2. Make the change on a branch. Keep the rules and simulation modules free of DOM code.
-3. Run the tests with Node.js 22 or newer:
+3. Run the quick checks (script syntax and the unit tests) with Node.js 22 or newer:
 
    ```sh
-   npm test
+   tests/quick.sh
    ```
 
 4. Preview the page over HTTP (see the README's **Run it yourself**) and check the controls, a run, Stop, sorting, both views, and the CSV download.
